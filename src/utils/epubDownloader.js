@@ -46,8 +46,25 @@ export const binaryExtensionToMimeTypeMap = {
   woff2: 'application/font-woff2',
 };
 
-const httpError = (status, relativeUri) =>
-  Object.assign(new Error(`http status: ${status}`), { status, relativeUri });
+// A file the server answered with an error status
+class HttpError extends Error {
+  constructor(status, relativeUri) {
+    super(`http status: ${status}`);
+    this.name = 'HttpError';
+    this.status = status;
+    this.relativeUri = relativeUri;
+  }
+}
+
+// Keeps the real error as the cause, so Sentry shows what failed and where
+class EpubFetchError extends Error {
+  constructor(bookId, cause) {
+    super(
+      `Invalid response to epub fetch (book ${bookId}${cause.relativeUri ? `, ${cause.relativeUri}` : ''}): ${cause.message}`,
+    );
+    this.cause = cause;
+  }
+}
 
 const getTextFile = async ({
   relativeUri,
@@ -66,7 +83,7 @@ const getTextFile = async ({
       `${localBaseUri}${relativeUri}${tempAddOn}`,
       options,
     );
-    if (status >= 400) throw httpError(status, relativeUri);
+    if (status >= 400) throw new HttpError(status, relativeUri);
     return await FileSystem.readAsStringAsync(
       `${localBaseUri}${relativeUri}${tempAddOn}`,
     );
@@ -247,7 +264,7 @@ export const fetchEpubAndAssets = async ({
               `${localBaseUri}${relativeUri}`,
               options,
             );
-            if (status >= 400) throw httpError(status, relativeUri);
+            if (status >= 400) throw new HttpError(status, relativeUri);
 
             if (await isCanceled()) return { success: false, errorMessage };
           } else {
@@ -360,13 +377,7 @@ export const fetchEpubAndAssets = async ({
         //   }
       }
 
-      // Keep the real error, so Sentry shows what failed and where
-      throw Object.assign(
-        new Error(
-          `Invalid response to epub fetch (book ${bookId}${err.relativeUri ? `, ${err.relativeUri}` : ''}): ${err.message}`,
-        ),
-        { cause: err },
-      );
+      throw new EpubFetchError(bookId, err);
     }
   } catch (err) {
     if (await isCanceled()) return { success: false, errorMessage };

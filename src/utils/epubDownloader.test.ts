@@ -6,14 +6,9 @@ jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { extra: {} } },
 }));
-jest.mock('expo-file-system/legacy', () => ({
-  readAsStringAsync: jest.fn(),
-  downloadAsync: jest.fn(),
-  getInfoAsync: jest.fn(),
-  makeDirectoryAsync: jest.fn(),
-  deleteAsync: jest.fn(),
-  writeAsStringAsync: jest.fn(),
-}));
+jest.mock('expo-file-system/legacy', () =>
+  jest.requireActual('../../__mocks__/expo-file-system/legacy'),
+);
 jest.mock('./toolbox', () => ({
   sentry: jest.fn(),
   getBooksDir: () => 'file://books/',
