@@ -21,7 +21,7 @@
       "LANGUAGE_CODE": "en",
       "QUOTES_DOMAIN": "q.read.test",
       "REQUEST_OPTIONS": {},
-      "SENTRY_DSN": "https://7d0aa06bd81c0188c75a4629494e954c@o552165.ingest.us.sentry.io/4508880446423040",
+      "SENTRY_DSN": "",
       "SENTRY_ENVIRONMENT": "development",
       "SENTRY_ORG": "atxanka",
       "SENTRY_PROJECT": "langham-ereader",
